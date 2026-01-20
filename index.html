@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>La Gran Aventura de Vacaciones</title>
+<style>
+  body {
+    margin: 0;
+    font-family: 'Trebuchet MS', sans-serif;
+    background: linear-gradient(#4facfe, #00f2fe);
+    overflow: hidden;
+  }
+
+  #game {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  #scene {
+    position: absolute;
+    inset: 0;
+    transition: background 1s ease;
+  }
+
+  .scene-0 { background: linear-gradient(#4facfe, #00f2fe); }
+  .scene-1 { background: linear-gradient(#ffe259, #ffa751); }
+  .scene-2 { background: linear-gradient(#8360c3, #2ebf91); }
+  .scene-3 { background: linear-gradient(#a1c4fd, #c2e9fb); }
+  .scene-4 { background: linear-gradient(#fbc2eb, #a6c1ee); }
+  .scene-5 { background: linear-gradient(#fdfbfb, #ebedee); }
+
+  #player {
+    position: absolute;
+    bottom: 80px;
+    left: 60px;
+    width: 50px;
+    height: 50px;
+    background: radial-gradient(circle at top, #fff, #333);
+    border-radius: 50%;
+    animation: bob 1s infinite ease-in-out;
+  }
+
+  @keyframes bob {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  #hud {
+    position: absolute;
+    top: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 20px;
+    color: white;
+    font-size: 18px;
+  }
+
+  #xp {
+    width: 200px;
+    height: 14px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  #xp-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #00ffcc, #00ffaa);
+    transition: width 0.5s ease;
+  }
+
+  #panel {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255,255,255,0.95);
+    padding: 18px;
+    width: 90%;
+    max-width: 600px;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+
+  input {
+    width: 100%;
+    padding: 10px;
+    font-size: 16px;
+  }
+
+  button {
+    margin-top: 10px;
+    padding: 10px;
+    width: 100%;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .shake {
+    animation: shake 0.4s;
+  }
+
+  @keyframes shake {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    50% { transform: translateX(8px); }
+    75% { transform: translateX(-8px); }
+    100% { transform: translateX(0); }
+  }
+</style>
+</head>
+
+<body>
+<div id="game">
+  <div id="scene" class="scene-0"></div>
+  <div id="player"></div>
+
+  <div id="hud">
+    <div>❤️ <span id="lives">3</span></div>
+    <div id="xp"><div id="xp-bar"></div></div>
+  </div>
+
+  <div id="panel">
+    <h3 id="prompt"></h3>
+    <input id="answer" placeholder="Type your Spanish sentence">
+    <button onclick="submit()">⚔️ Submit</button>
+    <p id="feedback"></p>
+  </div>
+</div>
+
+<script>
+let stage = 0;
+let lives = 3;
+
+const challenges = [
+  { prompt:"Go somewhere using IR.", check:a=>a.includes("voy")&&a.includes("a ")&&!a.includes("con") },
+  { prompt:"Travel with someone using VIAJAR.", check:a=>a.includes("viajo")&&a.includes("con") },
+  { prompt:"Go to a place. Use al if needed.", check:a=>a.includes("voy")&&(a.includes("al")||a.includes("a la")) },
+  { prompt:"Say what you like (me gusta / gustan).", check:a=>a.includes("me gusta")||a.includes("me gustan") },
+  { prompt:"Write: voy al campo.", check:a=>a.includes("voy al campo") },
+  { prompt:"Travel and explain why (porque).", check:a=>a.includes("viajo")&&a.includes("porque") }
+];
+
+function load() {
+  document.getElementById("prompt").textContent = challenges[stage].prompt;
+  document.getElementById("scene").className = "scene-" + stage;
+  document.getElementById("xp-bar").style.width =
+    (stage / challenges.length) * 100 + "%";
+}
+
+function submit() {
+  const input = document.getElementById("answer");
+  const text = input.value.toLowerCase();
+  if (challenges[stage].check(text)) {
+    stage++;
+    input.value = "";
+    if (stage === challenges.length) win();
+    else load();
+  } else {
+    lives--;
+    document.getElementById("lives").textContent = lives;
+    document.getElementById("game").classList.add("shake");
+    setTimeout(()=>document.getElementById("game").classList.remove("shake"),400);
+    if (lives === 0) lose();
+  }
+}
+
+function win() {
+  document.getElementById("panel").innerHTML =
+    "<h2>🏆 ¡Victoria!</h2><p>You completed the adventure.</p><button onclick='location.reload()'>Play Again</button>";
+  document.getElementById("xp-bar").style.width = "100%";
+}
+
+function lose() {
+  document.getElementById("panel").innerHTML =
+    "<h2>💥 Game Over</h2><p>Try again.</p><button onclick='location.reload()'>Retry</button>";
+}
+
+load();
+</script>
+</body>
+</html>
